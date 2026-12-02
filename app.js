@@ -18,6 +18,11 @@ async function copy(text) {
 
 function render() {
   const out = $('#out'); let h = '';
+  if (S.tab === 'wardrobe') {
+    out.innerHTML = window.Wardrobe ? window.Wardrobe.html() : '';
+    $('#filter').classList.remove('show');
+    return;
+  }
   if (S.tab === 'colors') {
     const list = C.map((c, i) => i).filter(i => !S.q || C[i][0].toLowerCase().includes(S.q));
     $('#count').textContent = t('n_colors_total', list.length);
@@ -67,6 +72,7 @@ function openCombo(n) {
   const dlg = $('#dlg');
   dlg.innerHTML = `<div class="big">${k.map(c => `<div style="background:${C[c][1]}"></div>`).join('')}</div><div class="dl"><h2>${t('combo_title', n)}</h2>
  ${k.map(c => { const [nm, hx, rgb, cm] = C[c]; return `<div class="row"><div class="sw" style="background:${hx}"></div><div class="info"><b data-go="${c}">${nm}</b><br><code>HEX ${hx.toUpperCase()} · RGB ${rgb.join(', ')} · CMYK ${cm.join(' / ')}</code></div><button class="btn ghost" data-cp="${hx.toUpperCase()}">${t('copy')}</button></div>`; }).join('')}
+ ${window.Wardrobe ? window.Wardrobe.comboSection(k) : ''}
  <div class="acts"><button class="btn" data-cp="${k.map(c => C[c][1].toUpperCase()).join(', ')}">${t('copy_hex')}</button><button class="btn ghost" data-cp="${k.map((c, j) => '--c' + (j + 1) + ': ' + C[c][1] + ';').join(' ')}">${t('copy_css')}</button></div>
  <div class="nav"><button class="btn ghost" data-nav="${n - 1}" ${n < 2 ? 'disabled' : ''}>← ${n > 1 ? n - 1 : ''}</button><button class="btn ghost" data-close>${t('close')}</button><button class="btn ghost" data-nav="${n + 1}" ${n >= K.length ? 'disabled' : ''}>${n < K.length ? n + 1 : ''} →</button></div></div>`;
   if (!dlg.open) dlg.showModal();
@@ -84,6 +90,7 @@ function applyLang() {
   render();
   if ($('#dlg').open && curCombo) openCombo(curCombo);
   if (window.CameraUI) window.CameraUI.relang();
+  if (window.Wardrobe) window.Wardrobe.relang();
 }
 function setLang(l) {
   LANG = l;
@@ -98,16 +105,22 @@ document.addEventListener('click', e => {
   const go = tg.closest('[data-go]'); if (go) { $('#dlg').close(); setColor(+go.dataset.go); return; }
   const nv = tg.closest('[data-nav]'); if (nv) { location.hash = 'combo-' + nv.dataset.nav; return; }
   if (tg.closest('[data-close]')) { const d = tg.closest('dialog'); if (d) d.close(); return; }
+  const mn = tg.closest('[data-menu]');
+  if (mn) {
+    $('#mdlg').close();
+    if (mn.dataset.menu === 'settings') $('#sdlg').showModal(); else { setTab(mn.dataset.menu); window.scrollTo(0, 0); }
+    return;
+  }
   const lg = tg.closest('[data-lang]'); if (lg) { setLang(lg.dataset.lang); return; }
   const col = tg.closest('.col'); if (col) { setColor(+col.dataset.c); return; }
   const tb = tg.closest('#tabs button'); if (tb) { setTab(tb.dataset.t); return; }
 });
-['#dlg', '#sdlg', '#cdlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id.slice(1)) e.target.close(); }));
+['#dlg', '#sdlg', '#cdlg', '#mdlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target.id === id.slice(1)) e.target.close(); }));
 $('#dlg').addEventListener('close', () => {
   curCombo = null;
   if (/^#combo-/.test(location.hash)) history.replaceState(null, '', S.color !== null ? '#color-' + (S.color + 1) : location.pathname);
 });
-$('#setBtn').onclick = () => $('#sdlg').showModal();
+$('#menuBtn').onclick = () => $('#mdlg').showModal();
 $('#fclear').onclick = () => { S.color = null; Scan.chosen = null; history.replaceState(null, '', location.pathname); render(); };
 $('#q').oninput = e => { S.q = e.target.value.trim().toLowerCase(); render(); };
 

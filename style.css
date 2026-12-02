@@ -2,7 +2,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
 body.noscroll{overflow:hidden}
-header{padding:28px 18px 10px;max-width:1100px;margin:auto}
+header{padding:20px 18px 10px;max-width:1100px;margin:auto;display:flex;gap:14px;align-items:flex-start}
+header .icon{margin-top:2px}
 h1{font-family:"Shippori Mincho",serif;font-size:clamp(26px,6vw,42px);margin:0;line-height:1.1}
 .sub{color:var(--mute);font-weight:500;margin:6px 0 0;font-size:14px}
 .about{max-width:1100px;margin:auto;padding:0 18px}
@@ -83,3 +84,69 @@ footer a{color:var(--mute)}
 .cam-btns .btn.light{background:transparent;color:#fff;border-color:rgba(255,255,255,.7);flex:0 0 auto}
 #camErr{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.75);padding:18px;border-radius:12px;text-align:center}
 #camErr .btn{background:#fff;color:#111;border-color:#fff;padding:12px 18px;font-size:15px}
+
+/* Armadio */
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wtools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.wfilters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.empty{color:var(--mute);padding:24px 0}
+.gridw{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.gcard .th{height:140px}.gcard .th img,.gcard .th .nophoto{width:100%;height:100%;object-fit:cover;display:block}
+.th{position:relative}
+.gdot{position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.gtx{padding:7px 10px;font-size:12px}.gtx b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gtx span{display:block;color:var(--mute)}
+.wsec{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.wsec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.wlabel{font-size:12px;color:var(--mute);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.ths{display:flex;flex-wrap:wrap;gap:8px}
+.ths .th{width:76px}.ths .th img,.ths .th .nophoto{width:76px;height:76px;object-fit:cover;border-radius:8px;display:block}
+.ths .th span{display:block;font-size:11px;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.outfit{padding:8px 0;border-top:1px solid var(--line)}.outfit small{color:var(--mute)}
+.wc{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.wc .sw{width:28px;height:28px;border-radius:6px;flex:none;border:1px solid rgba(0,0,0,.1)}
+.miss{color:var(--mute);font-size:13px;align-self:center}
+.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.field select,.field input[type=text]{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.wphoto{position:relative;margin-top:8px;background:#e9dcc6;border-radius:10px;overflow:hidden;min-height:80px}
+.wphoto canvas{display:block;width:100%;max-height:42dvh;object-fit:contain;cursor:crosshair}
+.wphoto canvas[hidden],.wph[hidden],.wmark[hidden]{display:none}
+.wph{display:grid;place-items:center;height:110px;color:var(--mute);font-size:13px}
+.wmark{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.6);pointer-events:none}
+.cpick{position:relative}
+.cp-trigger{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.cp-trigger .sw,.cp-row .sw{width:24px;height:24px;border-radius:6px;border:1px solid rgba(0,0,0,.15);flex:none}
+.cp-trigger #cpname{flex:1}
+.cp-panel{margin-top:6px;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.cp-panel input{width:100%;border:0;border-bottom:1px solid var(--line);padding:9px 10px;font:inherit}
+#cpl{max-height:34dvh;overflow:auto}
+.cp-row{display:flex;align-items:center;gap:10px;padding:7px 10px;cursor:pointer;font-size:14px}
+.cp-row:hover,.cp-row.sel{background:#f3e6d2}
+.cp-row .nm{flex:1}
+.badge{font-style:normal;font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:2px 8px}
+
+/* Menu a cassetto */
+#mdlg{margin:0;height:100dvh;max-height:none;width:min(290px,82vw);max-width:none;border-radius:0 14px 14px 0;background:var(--card)}
+#mdlg[open]{animation:slidein .18s ease-out}
+@keyframes slidein{from{transform:translateX(-100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#mdlg[open]{animation:none}}
+.menu{display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 12px 16px}
+.menu-h{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 14px;font-family:"Shippori Mincho",serif;font-size:18px}
+.round.dark{background:var(--ink);color:var(--bg);width:34px;height:34px}
+.menu button[data-menu]{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:13px 10px;border-radius:10px;cursor:pointer;text-align:left}
+.menu button[data-menu]:hover{background:#f3e6d2}
+
+/* Taratura */
+#cam.calibrating .cam-bottom{display:none}
+#calBar{position:absolute;left:0;right:0;bottom:0;padding:24px 14px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+#calBar[hidden],#calPanel[hidden]{display:none}
+#calBar .btn{flex:1;padding:12px;font-size:15px;background:#fff;color:#111;border-color:#fff}
+#calBar .btn.light{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+#calPanel{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.calbox{background:var(--card);color:var(--ink);border-radius:14px;padding:18px;max-width:380px;width:100%}
+.calbox h3{margin:0 0 6px;font-family:"Shippori Mincho",serif;font-size:20px}
+.calbox p{margin:0 0 6px;font-size:14px}.calbox ol{margin:8px 0 0;padding-left:20px;font-size:14px}
+.calbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.calbtns .btn.light{background:transparent;color:var(--ink);border-color:var(--ink)}

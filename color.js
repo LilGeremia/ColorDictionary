@@ -52,6 +52,33 @@
     return ch.map(a => { a.sort(); return a[n >> 1]; });
   }
 
+  // Colore dominante di un'immagine RGBA w×h: istogramma a 4 bit/canale con peso gaussiano
+  // centrato (il capo sta di solito al centro, lo sfondo ai bordi). Ritorna la media del bin più pesante.
+  function dominantRGB(data, w, h) {
+    const bins = new Map(), border = new Map(), cx = (w - 1) / 2, cy = (h - 1) / 2, s2 = 2 * 0.4 * 0.4;
+    const bx = Math.max(1, Math.round(w * 0.1)), by = Math.max(1, Math.round(h * 0.1));
+    let nBorder = 0;
+    for (let y = 0; y < h; y++) {
+      const dy = (y - cy) / (h / 2);
+      for (let x = 0; x < w; x++) {
+        const dx = (x - cx) / (w / 2), wt = Math.exp(-(dx * dx + dy * dy) / s2), i = (y * w + x) * 4;
+        const r = data[i], g = data[i + 1], b = data[i + 2], key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+        let a = bins.get(key); if (!a) { a = [0, 0, 0, 0]; bins.set(key, a); }
+        a[0] += wt; a[1] += wt * r; a[2] += wt * g; a[3] += wt * b;
+        if (x < bx || y < by || x >= w - bx || y >= h - by) { border.set(key, (border.get(key) || 0) + 1); nBorder++; }
+      }
+    }
+    // I colori molto presenti sul bordo sono quasi sempre sfondo (muro, letto, pavimento): peso ridotto.
+    // Se il capo è l'unica cosa nell'immagine la penalità si applica a tutto e non cambia il vincitore.
+    let best = null, bestScore = -1;
+    bins.forEach((a, key) => {
+      const share = (border.get(key) || 0) / nBorder;
+      const score = a[0] * (1 - 0.85 * Math.min(1, share * 3));
+      if (score > bestScore) { bestScore = score; best = a; }
+    });
+    return [Math.round(best[1] / best[0]), Math.round(best[2] / best[0]), Math.round(best[3] / best[0])];
+  }
+
   let labs = null;
   function rankColors(rgb) {
     const C = window.WADA.colors;
@@ -60,5 +87,5 @@
     return labs.map((x, i) => ({ i, de: de2000(l, x) })).sort((a, b) => a.de - b.de);
   }
 
-  window.ColorMath = { rgb2lab, de2000, medianRGB, rankColors };
+  window.ColorMath = { rgb2lab, de2000, medianRGB, dominantRGB, rankColors };
 })();

@@ -9,7 +9,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header><h1 data-i18n="h1"></h1><p class="sub" data-i18n="sub"></p></header>
+<header>
+ <button class="icon" id="menuBtn" data-i18n-label="menu" aria-label="Menu" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+ </button>
+ <div><h1 data-i18n="h1"></h1><p class="sub" data-i18n="sub"></p></div>
+</header>
 <div class="about"><details><summary data-i18n="about_sum"></summary>
 <p data-i18n-html="about_p1"></p><p data-i18n-html="about_p2"></p><p data-i18n-html="about_p3"></p></details></div>
 
@@ -19,14 +24,10 @@
   <button data-t="2" data-i18n="tab_2"></button>
   <button data-t="3" data-i18n="tab_3"></button>
   <button data-t="4" data-i18n="tab_4"></button>
-  <button data-t="colors" data-i18n="tab_colors"></button>
  </div>
  <input type="search" id="q" data-i18n-ph="search_ph">
  <button class="icon" id="scanBtn" data-i18n-label="btn_scan" aria-label="Scan">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
- </button>
- <button class="icon" id="setBtn" data-i18n-label="btn_settings" aria-label="Settings">
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
  </button>
 </div></div>
 
@@ -38,6 +39,13 @@
 <footer data-i18n-html="footer"></footer>
 
 <dialog id="dlg"></dialog>
+
+<dialog id="mdlg"><nav class="menu">
+ <div class="menu-h"><b>ColorDictionary</b><button class="round dark" data-close aria-label="Close">✕</button></div>
+ <button data-menu="colors"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="12" cy="15" r="4"/></svg><span data-i18n="tab_colors"></span></button>
+ <button data-menu="wardrobe"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a2 2 0 1 1 2 2c-1 .5-2 1-2 2v1M12 10 3 16a1 1 0 0 0 .6 1.8h16.8A1 1 0 0 0 21 16z"/></svg><span data-i18n="tab_wardrobe"></span></button>
+ <button data-menu="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span data-i18n="settings"></span></button>
+</nav></dialog>
 
 <dialog id="sdlg"><div class="dl">
  <h2 data-i18n="settings"></h2>
@@ -58,8 +66,10 @@
  <div id="camErr" hidden><p id="camErrTxt"></p><button class="btn" id="camPhotoBig" data-i18n="photo_big"></button></div>
  <div class="cam-bottom">
   <div class="readout"><div id="rsw"></div><div><b id="rname">—</b><small id="rinfo"></small></div></div>
-  <div class="cam-btns"><button class="btn ghost light" id="camPhoto" data-i18n="photo"></button><button class="btn" id="camSample" data-i18n="sample"></button></div>
+  <div class="cam-btns"><button class="btn ghost light" id="camCal" data-i18n="cal_btn"></button><button class="btn ghost light" id="camPhoto" data-i18n="photo"></button><button class="btn" id="camSample" data-i18n="sample"></button></div>
  </div>
+ <div id="calBar" hidden><button class="btn ghost light" id="calCancel" data-i18n="cal_cancel"></button><button class="btn" id="calGo" data-i18n="cal_do"></button></div>
+ <div id="calPanel" hidden><div class="calbox"><h3 id="calT"></h3><p id="calP"></p><div class="calbtns" id="calB"></div></div></div>
  <input type="file" id="file" accept="image/*" capture="environment" hidden>
 </div>
 
@@ -69,4 +79,5 @@
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 <script src="camera.js"></script>
+<script src="wardrobe.js"></script>
 </body></html>

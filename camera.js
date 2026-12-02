@@ -17,7 +17,8 @@
 
   function setMode(m) {
     mode = m; cur = null;
-    vid.hidden = m !== 'live'; $('#reticle').hidden = m !== 'live';
+    vid.hidden = m !== 'live'; $('#reticle').hidden = m !== 'live'; $('#camCal').hidden = m !== 'live';
+    if (m !== 'live') { calPanel(null); endCal(); }
     photo.hidden = m !== 'photo'; marker.hidden = true;
     $('#camTip').textContent = t(m === 'live' ? 'scan_tip' : 'photo_tip');
   }
@@ -32,12 +33,57 @@
     $('#rinfo').textContent = hex(rgb) + ' · ' + pct(top.de) + '% ' + t('similarity');
   }
 
-  function sampleVideo() {
+  function rawVideo() {
     const vw = vid.videoWidth, vh = vid.videoHeight, r = vid.getBoundingClientRect();
     const scale = Math.max(r.width / vw, r.height / vh);        // object-fit: cover
     const side = Math.max(4, Math.min(vw, vh, (RET_PX * 0.7) / scale)); // quadrato inscritto nel mirino
     sctx.drawImage(vid, vw / 2 - side / 2, vh / 2 - side / 2, side, side, 0, 0, 24, 24);
     return medianRGB(sctx.getImageData(0, 0, 24, 24).data);
+  }
+  const sampleVideo = () => applyCal(rawVideo());
+
+  /* ---- Taratura facoltativa: foglio bianco/grigio → guadagni per canale (salvati sul dispositivo) ---- */
+  const CAL_KEY = 'cd-cal', SKIP_KEY = 'cd-cal-skip';
+  let cal = null, calState = null;
+  try { cal = JSON.parse(localStorage.getItem(CAL_KEY)); } catch (e) { cal = null; }
+  if (!cal || !Array.isArray(cal.g) || cal.g.length !== 3 || !cal.g.every(x => x > 0.3 && x < 3)) cal = null;
+  const clamp255 = v => Math.max(0, Math.min(255, Math.round(v)));
+  function applyCal(rgb) { return cal ? rgb.map((v, i) => clamp255(v * cal.g[i])) : rgb; }
+  function makeGains(rgb) {
+    const [r, g, b] = rgb, y = (r + g + b) / 3;
+    if (y < 60) return { err: 'cal_dark' };
+    if (Math.max(r, g, b) >= 252) return { err: 'cal_bright' };
+    if (Math.max(r, g, b) / Math.max(1, Math.min(r, g, b)) > 1.6) return { err: 'cal_not_neutral' };
+    return { g: [y / r, y / g, y / b] };
+  }
+  const calSkipped = () => { try { return !!localStorage.getItem(SKIP_KEY); } catch (e) { return false; } };
+  function calPanel(state) {
+    calState = state;
+    const p = $('#calPanel'); p.hidden = !state;
+    if (!state) return;
+    $('#calT').textContent = t(state === 'intro' ? 'cal_title' : 'cal_active');
+    $('#calP').innerHTML = state === 'intro' ? t('cal_intro') : t('cal_note');
+    $('#calB').innerHTML = state === 'intro'
+      ? `<button class="btn" data-cal="start">${t('cal_now')}</button><button class="btn ghost light" data-cal="skip">${t('cal_skip')}</button>`
+      : `<button class="btn" data-cal="start">${t('cal_redo')}</button><button class="btn ghost light" data-cal="remove">${t('cal_remove')}</button><button class="btn ghost light" data-cal="hide">${t('close')}</button>`;
+  }
+  function endCal() {
+    cam.classList.remove('calibrating'); $('#calBar').hidden = true;
+    $('#camTip').textContent = t(mode === 'live' ? 'scan_tip' : 'photo_tip');
+  }
+  function calAction(a) {
+    if (a === 'start') { calPanel(null); cam.classList.add('calibrating'); $('#calBar').hidden = false; $('#camTip').textContent = t('cal_tip'); }
+    else if (a === 'skip') { try { localStorage.setItem(SKIP_KEY, '1'); } catch (e) { /* ignore */ } calPanel(null); }
+    else if (a === 'hide') calPanel(null);
+    else if (a === 'remove') { cal = null; try { localStorage.removeItem(CAL_KEY); } catch (e) { /* ignore */ } calPanel(null); toast(t('cal_removed')); }
+    else if (a === 'go') {
+      if (!vid.videoWidth) return;
+      const res = makeGains(rawVideo());
+      if (res.err) { toast(t(res.err)); return; }
+      cal = { g: res.g, t: Date.now() };
+      try { localStorage.setItem(CAL_KEY, JSON.stringify(cal)); } catch (e) { /* ignore */ }
+      endCal(); toast(t('cal_saved'));
+    } else if (a === 'cancel') endCal();
   }
   function tick() {
     if (mode !== 'live' || !vid.videoWidth) return;
@@ -65,7 +111,12 @@
       stream = s; vid.srcObject = s;
       await vid.play().catch(() => {});
       timer = setInterval(tick, 200);
-      setTimeout(() => { if (mine === session && stream) lockWhiteBalance(stream.getVideoTracks()[0]); }, 1500);
+      setTimeout(() => {
+        if (mine !== session || !stream) return;
+        lockWhiteBalance(stream.getVideoTracks()[0]);
+        // Prima apertura: propone la taratura (facoltativa), dopo il blocco del bilanciamento del bianco
+        if (!cal && !calSkipped()) setTimeout(() => { if (mine === session && stream && !calState) calPanel('intro'); }, 400);
+      }, 1500);
     } catch (e) {
       if (mine === session) showErr(e && e.name === 'NotAllowedError' ? 'cam_denied' : 'cam_unavailable');
     }
@@ -75,7 +126,7 @@
     if (stream) { stream.getTracks().forEach(x => x.stop()); stream = null; }
     vid.srcObject = null;
   }
-  function close() { session++; stopStream(); cam.hidden = true; document.body.classList.remove('noscroll'); }
+  function close() { session++; stopStream(); calPanel(null); endCal(); cam.hidden = true; document.body.classList.remove('noscroll'); }
 
   /* ---- Fallback foto ---- */
   function loadImage(file) {
@@ -141,6 +192,10 @@
   $('#scanBtn').onclick = open;
   $('#camClose').onclick = close;
   $('#camSample').onclick = sampleNow;
+  $('#camCal').onclick = () => calPanel(cal ? 'active' : 'intro');
+  $('#calGo').onclick = () => calAction('go');
+  $('#calCancel').onclick = () => calAction('cancel');
+  $('#calPanel').addEventListener('click', e => { const b = e.target.closest('[data-cal]'); if (b) calAction(b.dataset.cal); });
   $('#camPhoto').onclick = $('#camPhotoBig').onclick = () => $('#file').click();
   $('#file').addEventListener('change', onFile);
   photo.addEventListener('click', onPhotoTap);
@@ -152,8 +207,9 @@
     relang() {
       $('#camTip').textContent = t(mode === 'live' ? 'scan_tip' : 'photo_tip');
       if (errKey) $('#camErrTxt').textContent = t(errKey);
+      if (calState) calPanel(calState);
       if ($('#cdlg').open) showCandidates();
     },
-    _test: { handle, rankColors },
+    _test: { handle, rankColors, makeGains, applyCal, calPanel, calAction, getCal: () => cal },
   };
 })();

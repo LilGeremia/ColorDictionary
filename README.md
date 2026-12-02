@@ -17,6 +17,10 @@
 - Link diretti: `#combo-281`, `#color-12`.
 - **Scansione con fotocamera:** mirino al centro, anteprima live, tocca *Campiona*. Il colore (mediana dei pixel dell'area) viene confrontato con i 159 colori tramite CIEDE2000. Se il risultato è netto vai subito alla pagina del colore, altrimenti scegli tra i candidati più vicini.
 - **Fallback foto:** se la fotocamera non parte (per esempio nei browser interni di WhatsApp/Instagram) puoi scattare o caricare una foto e toccare il punto da leggere.
+- **Taratura facoltativa:** alla prima apertura della fotocamera puoi tararla inquadrando un foglio bianco o grigio (circa 10 secondi), oppure saltare. Si ripete dal pulsante *Taratura* e vale per la luce in cui è stata fatta.
+- **Menu** in alto a sinistra: Indice colori, Armadio e Impostazioni. La home mostra solo le combinazioni, i filtri 2/3/4, la ricerca e la fotocamera.
+- **Armadio:** salva i tuoi capi con una foto. L'app rileva il colore dominante (peso al centro; se sbaglia tocca un punto del capo) e lo propone in cima alla lista dei 159 colori Wada. Per ogni capo scegli tipo, stagione (inverno / estate / tutto l'anno) e un nome. Aprendo una combinazione vedi i capi che ne hanno i colori e gli outfit componibili (fino a 5), filtrati per stagione (il default dipende dal mese, cambi con un tocco).
+- **Privacy:** l'armadio resta solo sul tuo dispositivo (IndexedDB), nessuna foto viene inviata. Esporta/Importa in JSON per il backup; su iPhone aggiungi l'app alla Home, altrimenti Safari può cancellare i dati dopo qualche giorno di inutilizzo.
 - Italiano e inglese, cambia lingua dalle impostazioni (ingranaggio).
 
 ### Consigli per la scansione
@@ -26,7 +30,7 @@ Usa luce naturale e diffusa, evita riflessi e ombre, inquadra una zona uniforme 
 Nessuna build: sono file statici. Per provarla in locale serve un server (la fotocamera richiede HTTPS o `localhost`), per esempio `python -m http.server`.
 
 ### Struttura
-`index.html`, `style.css`, `app.js` (interfaccia), `camera.js` (scansione), `color.js` (Lab, CIEDE2000), `i18n.js` (traduzioni), `data.js` (dati), `manifest.webmanifest`, `icon.svg` (segnaposto).
+`index.html`, `style.css`, `app.js` (interfaccia), `camera.js` (scansione), `wardrobe.js` (armadio), `color.js` (Lab, CIEDE2000, colore dominante), `i18n.js` (traduzioni), `data.js` (dati), `manifest.webmanifest`, `icon.svg` (segnaposto).
 
 ### Crediti
 - Creato da [LilGeremia](https://github.com/LilGeremia).
@@ -50,6 +54,10 @@ Licenza: MIT (vedi `LICENSE`).
 - Direct links: `#combo-281`, `#color-12`.
 - **Camera scan:** center reticle, live preview, tap *Sample*. The color (median of the pixels in the area) is compared with the 159 colors using CIEDE2000. If the match is clear you go straight to the color page, otherwise you pick from the closest candidates.
 - **Photo fallback:** if the camera won't start (e.g. in the in-app browsers of WhatsApp/Instagram) you can take or upload a photo and tap the spot to read.
+- **Optional calibration:** the first time you open the camera you can calibrate it by pointing at a white or gray sheet (about 10 seconds), or skip it. Repeat it from the *Calibrate* button; it applies to the light it was made in.
+- **Menu** at the top left: Color index, Wardrobe and Settings. The home page shows only the combinations, the 2/3/4 filters, search and the camera.
+- **Wardrobe:** save your clothes with a photo. The app detects the dominant color (center-weighted; if it is wrong, tap a spot on the garment) and puts it at the top of the list of the 159 Wada colors. For each item you choose type, season (winter / summer / all year) and a name. Opening a combination shows the items that have its colors and the outfits you can build (up to 5), filtered by season (the default depends on the month, change it with a tap).
+- **Privacy:** the wardrobe stays only on your device (IndexedDB); no photo is uploaded. Export/Import as JSON for backups; on iPhone add the app to the Home Screen, otherwise Safari may delete the data after a few days of inactivity.
 - Italian and English, switch language from the settings (gear icon).
 
 ### Scanning tips
@@ -59,7 +67,7 @@ Use soft natural light, avoid glare and shadows, aim at a uniform area of the fa
 No build step: everything is static. To try it locally you need a server (the camera requires HTTPS or `localhost`), e.g. `python -m http.server`.
 
 ### Structure
-`index.html`, `style.css`, `app.js` (UI), `camera.js` (scanning), `color.js` (Lab, CIEDE2000), `i18n.js` (translations), `data.js` (data), `manifest.webmanifest`, `icon.svg` (placeholder).
+`index.html`, `style.css`, `app.js` (UI), `camera.js` (scanning), `wardrobe.js` (wardrobe), `color.js` (Lab, CIEDE2000, dominant color), `i18n.js` (translations), `data.js` (data), `manifest.webmanifest`, `icon.svg` (placeholder).
 
 ### Credits
 - Created by [LilGeremia](https://github.com/LilGeremia).
