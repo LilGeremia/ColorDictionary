@@ -1,0 +1,13 @@
+{
+  "name": "ColorDictionary",
+  "short_name": "ColorDictionary",
+  "description": "Sanzo Wada's 348 color combinations, with camera color matching.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3e6d2",
+  "theme_color": "#f3e6d2",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

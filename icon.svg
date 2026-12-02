@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- Icona segnaposto: il logo verrà deciso dopo -->
+<rect width="512" height="512" rx="96" fill="#f3e6d2"/>
+<rect x="96" y="96" width="80" height="320" rx="12" fill="#b9381a"/>
+<rect x="176" y="96" width="80" height="320" fill="#d6b43e"/>
+<rect x="256" y="96" width="80" height="320" fill="#709390"/>
+<rect x="336" y="96" width="80" height="320" rx="12" fill="#501345"/>
+</svg>

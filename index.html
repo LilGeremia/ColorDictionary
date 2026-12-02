@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ColorDictionary</title>
+<meta name="theme-color" content="#f3e6d2">
+<meta name="description" content="Sanzo Wada's 348 color combinations, with camera color matching.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><h1 data-i18n="h1"></h1><p class="sub" data-i18n="sub"></p></header>
+<div class="about"><details><summary data-i18n="about_sum"></summary>
+<p data-i18n-html="about_p1"></p><p data-i18n-html="about_p2"></p><p data-i18n-html="about_p3"></p></details></div>
+
+<div class="bar"><div class="bar-in">
+ <div class="tabs" id="tabs">
+  <button data-t="all" class="on" data-i18n="tab_all"></button>
+  <button data-t="2" data-i18n="tab_2"></button>
+  <button data-t="3" data-i18n="tab_3"></button>
+  <button data-t="4" data-i18n="tab_4"></button>
+  <button data-t="colors" data-i18n="tab_colors"></button>
+ </div>
+ <input type="search" id="q" data-i18n-ph="search_ph">
+ <button class="icon" id="scanBtn" data-i18n-label="btn_scan" aria-label="Scan">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+ </button>
+ <button class="icon" id="setBtn" data-i18n-label="btn_settings" aria-label="Settings">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+ </button>
+</div></div>
+
+<div class="filter" id="filter"><div class="sw" id="fsw"></div><div id="ftxt"></div>
+ <button class="chip" id="falt" hidden data-i18n="see_alt"></button>
+ <button class="chip" id="fclear" data-i18n="clear_filter"></button></div>
+
+<main><div class="count" id="count"></div><div id="out"></div></main>
+<footer data-i18n-html="footer"></footer>
+
+<dialog id="dlg"></dialog>
+
+<dialog id="sdlg"><div class="dl">
+ <h2 data-i18n="settings"></h2>
+ <div class="set"><span data-i18n="language"></span>
+  <div class="seg"><button data-lang="it">Italiano</button><button data-lang="en">English</button></div></div>
+ <p class="note" data-i18n="settings_note"></p>
+ <div class="nav"><span></span><button class="btn ghost" data-close data-i18n="close"></button></div>
+</div></dialog>
+
+<dialog id="cdlg"><div class="dl" id="cbody"></div></dialog>
+
+<div id="cam" hidden>
+ <video id="vid" playsinline muted autoplay></video>
+ <canvas id="photo" hidden></canvas>
+ <div id="reticle"></div>
+ <div id="marker" hidden></div>
+ <div class="cam-top"><button class="round" id="camClose" aria-label="Close">✕</button><p id="camTip"></p></div>
+ <div id="camErr" hidden><p id="camErrTxt"></p><button class="btn" id="camPhotoBig" data-i18n="photo_big"></button></div>
+ <div class="cam-bottom">
+  <div class="readout"><div id="rsw"></div><div><b id="rname">—</b><small id="rinfo"></small></div></div>
+  <div class="cam-btns"><button class="btn ghost light" id="camPhoto" data-i18n="photo"></button><button class="btn" id="camSample" data-i18n="sample"></button></div>
+ </div>
+ <input type="file" id="file" accept="image/*" capture="environment" hidden>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="color.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="camera.js"></script>
+</body></html>
