@@ -1,10 +1,11 @@
 /* Armadio: capi salvati sul dispositivo (IndexedDB), editor con colore rilevato, consigli nelle combinazioni.
    Capo: { id, name, type, season: 'winter'|'summer'|'all', color: indice Wada, photo: Blob JPEG|null, created } */
 (function () {
-  const { rankColors, medianRGB, dominantRGB } = window.ColorMath;
+  const { rankColors, medianRGB, dominantRGB, rgb2lab, de2000 } = window.ColorMath;
   const TYPES = ['top', 'bottom', 'outer', 'dress', 'shoes', 'accessory'];
   const SEASONS = ['winter', 'summer', 'all'];
   const MAX_PHOTO = 800, MAX_OUTFITS = 5, DETECTED = 3;
+  const NEIGHBORS = 3, MAX_DE = 12; // tolleranza: al massimo 3 colori vicini, ciascuno entro ΔE2000 12
 
   S.season = (() => { const m = new Date().getMonth() + 1; return m >= 10 || m <= 3 ? 'winter' : 'summer'; })();
   S.wtype = '';
@@ -49,10 +50,10 @@
   function seg() {
     return `<div class="seg">${SEASONS.map(s => `<button data-wseason="${s}" class="${S.season === s ? 'on' : ''}">${t('seg_' + s)}</button>`).join('')}</div>`;
   }
-  function thumb(g, withCap) {
+  function thumb(g, withCap, sim) {
     const u = urlFor(g), dot = C[g.color][1];
     const img = u ? `<img src="${u}" alt="">` : `<div class="nophoto" style="background:${dot}"></div>`;
-    return `<div class="th">${img}<i class="gdot" style="background:${dot}"></i>${withCap ? `<span>${esc(g.name || typeLabel(g.type))}</span>` : ''}</div>`;
+    return `<div class="th${sim ? ' sim' : ''}">${img}<i class="gdot" style="background:${dot}"></i>${sim ? `<i class="approx" title="${esc(t('w_approx_title', C[g.color][0]))}">≈</i>` : ''}${withCap ? `<span>${esc(g.name || typeLabel(g.type))}</span>` : ''}</div>`;
   }
 
   /* ---------- Tab Armadio ---------- */
@@ -71,22 +72,40 @@
   }
 
   /* ---------- Consigli nella finestra della combinazione ---------- */
+  /* Tolleranza: per ogni colore Wada, i NEIGHBORS colori più vicini entro MAX_DE (CIEDE2000) */
+  let NEI = null;
+  function neighbours() {
+    if (NEI) return NEI;
+    const labs = C.map(c => rgb2lab(c[2][0], c[2][1], c[2][2]));
+    NEI = labs.map((l, i) => labs.map((m, j) => ({ j, de: j === i ? Infinity : de2000(l, m) }))
+      .filter(x => x.de <= MAX_DE).sort((x, y) => x.de - y.de).slice(0, NEIGHBORS));
+    return NEI;
+  }
+  // Capi con il colore c (d = 0) o con un suo vicino (d = ΔE), in ordine di vicinanza
+  function matchesFor(c, vis) {
+    const near = new Map(neighbours()[c].map(x => [x.j, x.de]));
+    return vis.filter(g => g.color === c || near.has(g.color))
+      .map(g => ({ g, d: g.color === c ? 0 : near.get(g.color) }))
+      .sort((a, b) => a.d - b.d || b.g.created - a.g.created);
+  }
+
   function outfits(k, per) {
     const lists = per.map(a => a.slice(0, 8)), res = [];
     (function rec(i, pick) {
       if (i === k.length) {
-        const g = pick.filter(Boolean);
-        if (g.length < 2 || new Set(g.map(x => x.type)).size !== g.length) return;
-        res.push(g); return;
+        const p = pick.filter(Boolean);
+        if (p.length < 2 || new Set(p.map(x => x.g.type)).size !== p.length) return;
+        res.push(p); return;
       }
       for (const x of lists[i]) rec(i + 1, pick.concat([x]));
       rec(i + 1, pick.concat([null]));
     })(0, []);
-    res.sort((a, b) => b.length - a.length);
+    const exact = o => o.filter(x => x.d === 0).length, dist = o => o.reduce((s, x) => s + x.d, 0);
+    res.sort((a, b) => b.length - a.length || exact(b) - exact(a) || dist(a) - dist(b));
     const out = [];
     for (const o of res) {
       if (out.length >= MAX_OUTFITS) break;
-      if (out.some(p => o.every(x => p.includes(x)))) continue; // già coperto da un outfit più completo
+      if (out.some(p => o.every(x => p.some(y => y.g === x.g)))) continue; // già coperto da un outfit migliore
       out.push(o);
     }
     return out;
@@ -94,16 +113,18 @@
   function comboSection(k) {
     let h = `<div class="wsec"><div class="wsec-h"><b>${t('w_from')}</b>${seg()}</div>`;
     if (!W.items.length) return h + `<p class="note">${t('w_empty_combo')}</p><button class="btn ghost" data-wgoto>${t('w_add_first')}</button></div>`;
-    const vis = W.items.filter(visible).sort((a, b) => b.created - a.created);
-    const per = k.map(c => vis.filter(g => g.color === c));
+    const vis = W.items.filter(visible);
+    const per = k.map(c => matchesFor(c, vis));
     if (!per.some(a => a.length)) return h + `<p class="note">${t('w_no_match')}</p></div>`;
     const outs = outfits(k, per);
     if (outs.length) {
-      h += `<div class="wlabel">${t('w_outfits')}</div>` + outs.map(o =>
-        `<div class="outfit"><div class="ths">${o.map(g => thumb(g, true)).join('')}</div><small>${o.length}/${k.length} ${o.length === k.length ? t('w_complete') : t('w_partial')}</small></div>`).join('');
+      h += `<div class="wlabel">${t('w_outfits')}</div>` + outs.map(o => {
+        const sims = o.filter(x => x.d > 0).length;
+        return `<div class="outfit"><div class="ths">${o.map(x => thumb(x.g, true, x.d > 0)).join('')}</div><small>${o.length}/${k.length} ${o.length === k.length ? t('w_complete') : t('w_partial')}${sims ? ' · ' + t('w_similar', sims) : ''}</small></div>`;
+      }).join('');
     }
     h += `<div class="wlabel">${t('w_by_color')}</div>` + k.map((c, i) =>
-      `<div class="wc"><div class="sw" style="background:${C[c][1]}" title="${C[c][0]}"></div>${per[i].length ? `<div class="ths">${per[i].map(g => thumb(g, true)).join('')}</div>` : `<i class="miss">${t('w_missing')}</i>`}</div>`).join('');
+      `<div class="wc"><div class="sw" style="background:${C[c][1]}" title="${C[c][0]}"></div>${per[i].length ? `<div class="ths">${per[i].map(x => thumb(x.g, true, x.d > 0)).join('')}</div>` : `<i class="miss">${t('w_missing')}</i>`}</div>`).join('');
     return h + '</div>';
   }
 
@@ -278,7 +299,7 @@
     }
   });
 
-  window.Wardrobe = { html, comboSection, relang: refresh, _test: { W, outfits, openEditor, loadFile } };
+  window.Wardrobe = { html, comboSection, relang: refresh, _test: { W, outfits, openEditor, loadFile, neighbours, matchesFor } };
   dbAll().then(items => { W.items = items; }).catch(() => {}).then(async () => {
     W.persistent = !!(await dbp); refresh();
   });

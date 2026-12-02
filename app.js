@@ -18,6 +18,8 @@ async function copy(text) {
 
 function render() {
   const out = $('#out'); let h = '';
+  // Info sul libro solo sulla home delle combinazioni, non in Armadio e Indice colori
+  document.body.classList.toggle('aux-view', S.tab === 'wardrobe' || S.tab === 'colors');
   if (S.tab === 'wardrobe') {
     out.innerHTML = window.Wardrobe ? window.Wardrobe.html() : '';
     $('#filter').classList.remove('show');

@@ -53,6 +53,7 @@ const I18N = {
     w_from: 'Dal tuo armadio', w_empty_combo: 'Aggiungi i tuoi capi per vedere come costruire questa combinazione.', w_add_first: 'Vai all\'armadio',
     w_no_match: 'Nessun capo in questa palette per la stagione scelta.', w_outfits: 'Outfit possibili', w_by_color: 'Capi per colore',
     w_complete: 'completo', w_partial: 'parziale', w_missing: 'nessun capo',
+    w_similar: n => (n === 1 ? '1 simile' : n + ' simili'), w_approx_title: n => 'Colore simile: ' + n,
   },
   en: {
     doc_title: 'ColorDictionary — Sanzo Wada color combinations',
@@ -107,6 +108,7 @@ const I18N = {
     w_from: 'From your wardrobe', w_empty_combo: 'Add your clothes to see how to build this combination.', w_add_first: 'Go to wardrobe',
     w_no_match: 'No items in this palette for the selected season.', w_outfits: 'Possible outfits', w_by_color: 'Items by color',
     w_complete: 'complete', w_partial: 'partial', w_missing: 'no item',
+    w_similar: n => n + ' similar', w_approx_title: n => 'Similar color: ' + n,
   },
 };
 

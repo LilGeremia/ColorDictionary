@@ -20,6 +20,7 @@
 - **Taratura facoltativa:** alla prima apertura della fotocamera puoi tararla inquadrando un foglio bianco o grigio (circa 10 secondi), oppure saltare. Si ripete dal pulsante *Taratura* e vale per la luce in cui è stata fatta.
 - **Menu** in alto a sinistra: Indice colori, Armadio e Impostazioni. La home mostra solo le combinazioni, i filtri 2/3/4, la ricerca e la fotocamera.
 - **Armadio:** salva i tuoi capi con una foto. L'app rileva il colore dominante (peso al centro; se sbaglia tocca un punto del capo) e lo propone in cima alla lista dei 159 colori Wada. Per ogni capo scegli tipo, stagione (inverno / estate / tutto l'anno) e un nome. Aprendo una combinazione vedi i capi che ne hanno i colori e gli outfit componibili (fino a 5), filtrati per stagione (il default dipende dal mese, cambi con un tocco).
+- **Tolleranza sui colori:** oltre ai capi del colore esatto vengono consigliati quelli dal colore *simile* (al massimo i 3 colori Wada più vicini, entro una distanza CIEDE2000 di 12), segnati con "≈" e messi dopo quelli identici. Valori in `NEIGHBORS` e `MAX_DE` in `wardrobe.js`.
 - **Privacy:** l'armadio resta solo sul tuo dispositivo (IndexedDB), nessuna foto viene inviata. Esporta/Importa in JSON per il backup; su iPhone aggiungi l'app alla Home, altrimenti Safari può cancellare i dati dopo qualche giorno di inutilizzo.
 - Italiano e inglese, cambia lingua dalle impostazioni (ingranaggio).
 
@@ -57,6 +58,7 @@ Licenza: MIT (vedi `LICENSE`).
 - **Optional calibration:** the first time you open the camera you can calibrate it by pointing at a white or gray sheet (about 10 seconds), or skip it. Repeat it from the *Calibrate* button; it applies to the light it was made in.
 - **Menu** at the top left: Color index, Wardrobe and Settings. The home page shows only the combinations, the 2/3/4 filters, search and the camera.
 - **Wardrobe:** save your clothes with a photo. The app detects the dominant color (center-weighted; if it is wrong, tap a spot on the garment) and puts it at the top of the list of the 159 Wada colors. For each item you choose type, season (winter / summer / all year) and a name. Opening a combination shows the items that have its colors and the outfits you can build (up to 5), filtered by season (the default depends on the month, change it with a tap).
+- **Color tolerance:** besides items of the exact color, items with a *similar* color are suggested (at most the 3 closest Wada colors, within a CIEDE2000 distance of 12), marked with "≈" and listed after the identical ones. Values are `NEIGHBORS` and `MAX_DE` in `wardrobe.js`.
 - **Privacy:** the wardrobe stays only on your device (IndexedDB); no photo is uploaded. Export/Import as JSON for backups; on iPhone add the app to the Home Screen, otherwise Safari may delete the data after a few days of inactivity.
 - Italian and English, switch language from the settings (gear icon).
 
