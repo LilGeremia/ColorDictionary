@@ -20,6 +20,7 @@ function render() {
   const out = $('#out'); let h = '';
   // Info sul libro solo sulla home delle combinazioni, non in Armadio e Indice colori
   document.body.classList.toggle('aux-view', S.tab === 'wardrobe' || S.tab === 'colors');
+  document.body.classList.toggle('wardrobe-view', S.tab === 'wardrobe'); // niente tab né fotocamera: sono delle combinazioni
   if (S.tab === 'wardrobe') {
     out.innerHTML = window.Wardrobe ? window.Wardrobe.html() : '';
     $('#filter').classList.remove('show');
@@ -110,7 +111,13 @@ document.addEventListener('click', e => {
   const mn = tg.closest('[data-menu]');
   if (mn) {
     $('#mdlg').close();
-    if (mn.dataset.menu === 'settings') $('#sdlg').showModal(); else { setTab(mn.dataset.menu); window.scrollTo(0, 0); }
+    const v = mn.dataset.menu;
+    if (v === 'settings') $('#sdlg').showModal();
+    else if (v === 'calibrate') { if (window.CameraUI) window.CameraUI.calibrate(); }
+    else {
+      S.q = ''; $('#q').value = ''; // la ricerca non deve restare tra una vista e l'altra
+      setTab(v === 'home' ? 'all' : v); window.scrollTo(0, 0);
+    }
     return;
   }
   const lg = tg.closest('[data-lang]'); if (lg) { setLang(lg.dataset.lang); return; }
@@ -122,7 +129,11 @@ $('#dlg').addEventListener('close', () => {
   curCombo = null;
   if (/^#combo-/.test(location.hash)) history.replaceState(null, '', S.color !== null ? '#color-' + (S.color + 1) : location.pathname);
 });
-$('#menuBtn').onclick = () => $('#mdlg').showModal();
+$('#menuBtn').onclick = () => {
+  const on = !!(window.CameraUI && window.CameraUI.calStatus());
+  $('#calStat').textContent = t(on ? 'cal_on' : 'cal_off');
+  $('#mdlg').showModal();
+};
 $('#fclear').onclick = () => { S.color = null; Scan.chosen = null; history.replaceState(null, '', location.pathname); render(); };
 $('#q').oninput = e => { S.q = e.target.value.trim().toLowerCase(); render(); };
 

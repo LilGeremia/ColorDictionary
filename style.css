@@ -166,3 +166,19 @@ h1{font-size:clamp(20px,5.4vw,42px);text-wrap:balance}
 input[type=search]{flex:1 1 0;min-width:0}
 .icon{flex:none}
 .menu button[data-menu] span{white-space:nowrap}
+
+/* Armadio: sezioni Capi | Outfit, outfit */
+body.wardrobe-view #tabs,body.wardrobe-view #scanBtn{display:none}
+.wtop{margin-bottom:12px}
+.wsub{display:inline-flex}.wsub button{padding:8px 22px;font-size:14px}
+.ocard{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.ostrip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:110px;background:#e9dcc6}
+.ostrip img,.ostrip i{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:8px 0}
+.pk{position:relative;cursor:pointer;border-radius:10px;padding:3px;border:2px solid transparent}
+.pk .th{width:100%}.pk .th img,.pk .th .nophoto{width:100%;aspect-ratio:1;height:auto;object-fit:cover;border-radius:8px;display:block}
+.pk .th span{display:block;font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk.sel{border-color:var(--accent);background:#fff}
+.chk{display:none;position:absolute;right:8px;bottom:26px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:13px;line-height:22px;text-align:center}
+.pk.sel .chk{display:block}
+.menu button[data-menu] small{margin-left:auto;color:var(--mute);font-size:12px}

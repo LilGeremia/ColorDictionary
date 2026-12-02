@@ -1,5 +1,6 @@
 /* Armadio: capi salvati sul dispositivo (IndexedDB), editor con colore rilevato, consigli nelle combinazioni.
-   Capo: { id, name, type, season: 'winter'|'summer'|'all', color: indice Wada, photo: Blob JPEG|null, created } */
+   Capo: { id, name, type, season: 'winter'|'summer'|'all', color: indice Wada, photo: Blob JPEG|null, created }
+   Outfit: { id, name, season, items: [id capo], created } */
 (function () {
   const { rankColors, medianRGB, dominantRGB, rgb2lab, de2000 } = window.ColorMath;
   const TYPES = ['top', 'bottom', 'outer', 'dress', 'shoes', 'accessory'];
@@ -9,28 +10,34 @@
 
   S.season = (() => { const m = new Date().getMonth() + 1; return m >= 10 || m <= 3 ? 'winter' : 'summer'; })();
   S.wtype = '';
-  const W = { items: [], persistent: true };
-  let E = null; // stato dell'editor
+  S.wsub = 'items'; // sezione dell'Armadio: 'items' | 'outfits'
+  const W = { items: [], outfits: [], persistent: true };
+  let E = null; // stato dell'editor capo
+  let O = null; // stato dell'editor outfit
 
   /* ---------- Storage ---------- */
   let memId = 1;
   const dbp = new Promise(res => {
     try {
-      const r = indexedDB.open('colordictionary', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('garments', { keyPath: 'id', autoIncrement: true });
+      const r = indexedDB.open('colordictionary', 2);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('garments')) db.createObjectStore('garments', { keyPath: 'id', autoIncrement: true });
+        if (!db.objectStoreNames.contains('outfits')) db.createObjectStore('outfits', { keyPath: 'id', autoIncrement: true });
+      };
       r.onsuccess = () => res(r.result);
       r.onerror = r.onblocked = () => res(null);
     } catch (e) { res(null); }
   });
-  function req(db, mode, fn) {
+  function req(db, store, mode, fn) {
     return new Promise((res, rej) => {
-      const tx = db.transaction('garments', mode), r = fn(tx.objectStore('garments'));
+      const tx = db.transaction(store, mode), r = fn(tx.objectStore(store));
       tx.oncomplete = () => res(r.result); tx.onerror = tx.onabort = () => rej(tx.error);
     });
   }
-  async function dbAll() { const db = await dbp; return db ? req(db, 'readonly', s => s.getAll()) : []; }
-  async function dbPut(item) { const db = await dbp; if (!db) { item.id = item.id || memId++; return item.id; } return req(db, 'readwrite', s => s.put(item)); }
-  async function dbDel(id) { const db = await dbp; if (db) await req(db, 'readwrite', s => s.delete(id)); }
+  async function dbAll(store = 'garments') { const db = await dbp; return db ? req(db, store, 'readonly', s => s.getAll()) : []; }
+  async function dbPut(item, store = 'garments') { const db = await dbp; if (!db) { item.id = item.id || memId++; return item.id; } return req(db, store, 'readwrite', s => s.put(item)); }
+  async function dbDel(id, store = 'garments') { const db = await dbp; if (db) await req(db, store, 'readwrite', s => s.delete(id)); }
 
   /* ---------- Utilità ---------- */
   const urls = new Map();
@@ -56,18 +63,31 @@
     return `<div class="th${sim ? ' sim' : ''}">${img}<i class="gdot" style="background:${dot}"></i>${sim ? `<i class="approx" title="${esc(t('w_approx_title', C[g.color][0]))}">≈</i>` : ''}${withCap ? `<span>${esc(g.name || typeLabel(g.type))}</span>` : ''}</div>`;
   }
 
-  /* ---------- Tab Armadio ---------- */
+  /* ---------- Vista Armadio: sezioni Capi | Outfit ---------- */
+  const subSel = () => `<div class="seg wsub">${['items', 'outfits'].map(x => `<button data-wsub="${x}" class="${S.wsub === x ? 'on' : ''}">${t('sub_' + x)}</button>`).join('')}</div>`;
+  function outfitCard(o) {
+    const gs = o.items.map(id => W.items.find(g => g.id === id)).filter(Boolean);
+    const th = gs.slice(0, 4).map(g => { const u = urlFor(g); return u ? `<img src="${u}" alt="">` : `<i style="background:${C[g.color][1]}"></i>`; }).join('');
+    return `<div class="ocard" data-woutfit="${o.id}"><div class="ostrip">${th || '<i></i>'}</div><div class="gtx"><b>${esc(o.name || t('outfit_default'))}</b><span>${t('n_items', gs.length)} · ${seasonLabel(o.season)}</span></div></div>`;
+  }
   function html() {
-    const q = S.q;
+    const q = S.q, head = `<div class="wtop">${subSel()}</div>`;
+    const note = `<p class="note">${t(W.persistent ? 'w_storage_note' : 'w_storage_err')}</p>`;
+    if (S.wsub === 'outfits') {
+      const list = W.outfits.filter(o => visible(o) && (!q || (o.name || '').toLowerCase().includes(q))).sort((a, b) => b.created - a.created);
+      $('#count').textContent = t('n_outfits', list.length);
+      return head + `<div class="wtools"><button class="btn" data-w="onew">+ ${t('w_new_outfit')}</button></div>
+        <div class="wfilters">${seg()}</div>${note}
+        ${list.length ? `<div class="gridw">${list.map(outfitCard).join('')}</div>` : `<p class="empty">${t(W.outfits.length ? 'w_no_match_filter' : 'w_outfits_empty')}</p>`}`;
+    }
     const list = W.items.filter(g => visible(g) && (!S.wtype || g.type === S.wtype) &&
       (!q || (g.name || '').toLowerCase().includes(q) || C[g.color][0].toLowerCase().includes(q)))
       .sort((a, b) => b.created - a.created);
     $('#count').textContent = t('n_items', list.length);
     const chips = ['', ...TYPES].map(ty => `<button class="chip ${S.wtype === ty ? 'on' : ''}" data-wtype="${ty}">${ty ? typeLabel(ty) : t('all_types')}</button>`).join('');
     const cards = list.map(g => `<div class="gcard" data-wedit="${g.id}">${thumb(g)}<div class="gtx"><b>${esc(g.name || typeLabel(g.type))}</b><span>${typeLabel(g.type)} · ${seasonLabel(g.season)}</span><span>${C[g.color][0]}</span></div></div>`).join('');
-    return `<div class="wtools"><button class="btn" data-w="add">+ ${t('w_add')}</button><button class="btn ghost" data-w="export">${t('w_export')}</button><button class="btn ghost" data-w="import">${t('w_import')}</button></div>
-      <div class="wfilters">${seg()}<div class="chips">${chips}</div></div>
-      <p class="note">${t(W.persistent ? 'w_storage_note' : 'w_storage_err')}</p>
+    return head + `<div class="wtools"><button class="btn" data-w="add">+ ${t('w_add')}</button><button class="btn ghost" data-w="export">${t('w_export')}</button><button class="btn ghost" data-w="import">${t('w_import')}</button></div>
+      <div class="wfilters">${seg()}<div class="chips">${chips}</div></div>${note}
       ${list.length ? `<div class="gridw">${cards}</div>` : `<p class="empty">${t(W.items.length ? 'w_no_match_filter' : 'w_empty')}</p>`}`;
   }
 
@@ -134,9 +154,9 @@
   }
 
   /* ---------- Editor ---------- */
-  function ensureDialog() {
-    let d = $('#wdlg');
-    if (!d) { d = document.createElement('dialog'); d.id = 'wdlg'; document.body.appendChild(d); }
+  function ensureDialog(id = 'wdlg') {
+    let d = document.getElementById(id);
+    if (!d) { d = document.createElement('dialog'); d.id = id; document.body.appendChild(d); }
     return d;
   }
   function openEditor(id) {
@@ -241,17 +261,58 @@
     $('#wdlg').close(); toast(t('w_saved')); refresh();
   }
   async function remove() {
-    if (!E || E.id == null || !confirm(t('w_confirm_delete'))) return;
+    if (!E || E.id == null) return;
+    const used = W.outfits.filter(o => o.items.includes(E.id));
+    if (!confirm(used.length ? t('w_confirm_delete_used', used.length) : t('w_confirm_delete'))) return;
     await dbDel(E.id); dropUrl(E.id);
     W.items = W.items.filter(x => x.id !== E.id);
+    for (const o of used) { // il capo esce dagli outfit; quelli rimasti vuoti vengono eliminati
+      o.items = o.items.filter(i => i !== E.id);
+      if (o.items.length < 2) { await dbDel(o.id, 'outfits'); W.outfits = W.outfits.filter(x => x !== o); }
+      else await dbPut(o, 'outfits');
+    }
     $('#wdlg').close(); refresh();
+  }
+
+  /* ---------- Outfit ---------- */
+  function openOutfitEditor(id) {
+    const o = id != null ? W.outfits.find(x => x.id === id) : null;
+    O = { id: o ? o.id : null, orig: o, sel: new Set(o ? o.items.filter(i => W.items.some(g => g.id === i)) : []) };
+    const d = ensureDialog('odlg');
+    const list = W.items.slice().sort((a, b) => b.created - a.created);
+    d.innerHTML = `<div class="dl"><h2>${t(o ? 'w_outfit_edit' : 'w_outfit_new')}</h2>
+      <div class="field"><label>${t('w_name')}</label><input type="text" id="oname" maxlength="80" placeholder="${esc(t('w_outfit_name_ph'))}"></div>
+      <div class="field"><label>${t('w_season')}</label><select id="oseason">${SEASONS.map(s => `<option value="${s}">${seasonLabel(s)}</option>`).join('')}</select></div>
+      <div class="wlabel" id="ocount"></div>
+      ${list.length ? `<div class="pgrid">${list.map(g => `<div class="pk ${O.sel.has(g.id) ? 'sel' : ''}" data-wpick="${g.id}">${thumb(g, true)}<i class="chk">✓</i></div>`).join('')}</div>` : `<p class="note">${t('w_outfit_no_items')}</p>`}
+      <div class="nav"><button class="btn ghost" data-w="odel" ${o ? '' : 'hidden'}>${t('w_delete')}</button><button class="btn ghost" data-close>${t('cancel')}</button><button class="btn" data-w="osave">${t('w_save')}</button></div></div>`;
+    $('#oname').value = o ? o.name || '' : '';
+    $('#oseason').value = o ? o.season : S.season;
+    $('#ocount').textContent = t('n_selected', O.sel.size);
+    if (!d.open) d.showModal();
+  }
+  async function saveOutfit() {
+    if (O.sel.size < 2) { toast(t('w_outfit_min')); return; }
+    const item = { name: $('#oname').value.trim(), season: $('#oseason').value, items: [...O.sel], created: O.orig ? O.orig.created : Date.now() };
+    if (O.id != null) item.id = O.id;
+    try { item.id = await dbPut(item, 'outfits'); } catch (e) { toast(t('w_save_error')); return; }
+    const i = W.outfits.findIndex(x => x.id === item.id);
+    if (i >= 0) W.outfits[i] = item; else W.outfits.push(item);
+    $('#odlg').close(); toast(t('w_outfit_saved')); refresh();
+  }
+  async function removeOutfit() {
+    if (!O || O.id == null || !confirm(t('w_outfit_confirm_delete'))) return;
+    await dbDel(O.id, 'outfits');
+    W.outfits = W.outfits.filter(x => x.id !== O.id);
+    $('#odlg').close(); refresh();
   }
 
   /* ---------- Esporta / Importa ---------- */
   async function exportAll() {
     const items = [];
-    for (const g of W.items) items.push({ name: g.name, type: g.type, season: g.season, color: g.color, colorName: C[g.color][0], created: g.created, photo: g.photo ? await blobToDataURL(g.photo) : null });
-    const blob = new Blob([JSON.stringify({ app: 'ColorDictionary', version: 1, items })], { type: 'application/json' });
+    for (const g of W.items) items.push({ ref: g.id, name: g.name, type: g.type, season: g.season, color: g.color, colorName: C[g.color][0], created: g.created, photo: g.photo ? await blobToDataURL(g.photo) : null });
+    const outfits = W.outfits.map(o => ({ name: o.name, season: o.season, created: o.created, items: o.items }));
+    const blob = new Blob([JSON.stringify({ app: 'ColorDictionary', version: 2, items, outfits })], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'colordictionary-armadio.json';
     document.body.appendChild(a); a.click(); a.remove();
@@ -262,12 +323,21 @@
     let data;
     try { data = JSON.parse(await file.text()); } catch (e) { toast(t('w_import_error')); return; }
     if (!data || data.app !== 'ColorDictionary' || !Array.isArray(data.items)) { toast(t('w_import_error')); return; }
-    let n = 0;
+    let n = 0; const idMap = new Map();
     for (const x of data.items) {
       if (!Number.isInteger(x.color) || !C[x.color]) continue;
       const item = { name: String(x.name || '').slice(0, 80), type: TYPES.includes(x.type) ? x.type : 'top', season: SEASONS.includes(x.season) ? x.season : 'all', color: x.color, created: +x.created || Date.now(), photo: null };
       if (typeof x.photo === 'string' && x.photo.startsWith('data:image/')) { try { item.photo = await (await fetch(x.photo)).blob(); } catch (e) { /* senza foto */ } }
       item.id = await dbPut(item); W.items.push(item); n++;
+      if (x.ref != null) idMap.set(x.ref, item.id);
+    }
+    if (Array.isArray(data.outfits)) { // gli outfit puntano ai capi tramite il riferimento del file, rimappato sui nuovi id
+      for (const x of data.outfits) {
+        const ids = (Array.isArray(x.items) ? x.items : []).map(r => idMap.get(r)).filter(i => i != null);
+        if (!ids.length) continue;
+        const o = { name: String(x.name || '').slice(0, 80), season: SEASONS.includes(x.season) ? x.season : 'all', items: ids, created: +x.created || Date.now() };
+        o.id = await dbPut(o, 'outfits'); W.outfits.push(o);
+      }
     }
     toast(t('w_imported', n)); refresh();
   }
@@ -283,12 +353,24 @@
     const tg = e.target;
     const s = tg.closest('[data-wseason]'); if (s) { S.season = s.dataset.wseason; refresh(); return; }
     const ty = tg.closest('[data-wtype]'); if (ty) { S.wtype = ty.dataset.wtype; render(); return; }
+    const sb = tg.closest('[data-wsub]'); if (sb) { S.wsub = sb.dataset.wsub; render(); return; }
+    const oe = tg.closest('[data-woutfit]'); if (oe) { openOutfitEditor(+oe.dataset.woutfit); return; }
+    const pk = tg.closest('[data-wpick]');
+    if (pk && O) {
+      const id = +pk.dataset.wpick;
+      if (O.sel.has(id)) O.sel.delete(id); else O.sel.add(id);
+      pk.classList.toggle('sel', O.sel.has(id)); $('#ocount').textContent = t('n_selected', O.sel.size);
+      return;
+    }
     const ed = tg.closest('[data-wedit]'); if (ed) { openEditor(+ed.dataset.wedit); return; }
     const pick = tg.closest('[data-wc]'); if (pick && E) { E.color = +pick.dataset.wc; $('#cpp').hidden = true; updateTrigger(); renderPicker(); return; }
     if (tg.closest('[data-wgoto]')) { $('#dlg').close(); setTab('wardrobe'); window.scrollTo(0, 0); return; }
     const a = tg.closest('[data-w]'); if (!a) return;
     switch (a.dataset.w) {
       case 'add': openEditor(null); break;
+      case 'onew': openOutfitEditor(null); break;
+      case 'osave': saveOutfit(); break;
+      case 'odel': removeOutfit(); break;
       case 'export': exportAll(); break;
       case 'import': fileImp.click(); break;
       case 'cam': fileCam.click(); break;
@@ -299,8 +381,8 @@
     }
   });
 
-  window.Wardrobe = { html, comboSection, relang: refresh, _test: { W, outfits, openEditor, loadFile, neighbours, matchesFor } };
-  dbAll().then(items => { W.items = items; }).catch(() => {}).then(async () => {
+  window.Wardrobe = { html, comboSection, relang: refresh, _test: { W, outfits, openEditor, loadFile, neighbours, matchesFor, openOutfitEditor } };
+  Promise.all([dbAll(), dbAll('outfits')]).then(([items, outs]) => { W.items = items; W.outfits = outs; }).catch(() => {}).then(async () => {
     W.persistent = !!(await dbp); refresh();
   });
 })();

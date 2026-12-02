@@ -44,7 +44,7 @@
 
   /* ---- Taratura facoltativa: foglio bianco/grigio → guadagni per canale (salvati sul dispositivo) ---- */
   const CAL_KEY = 'cd-cal', SKIP_KEY = 'cd-cal-skip';
-  let cal = null, calState = null;
+  let cal = null, calState = null, calOnly = false, lockDone = false;
   try { cal = JSON.parse(localStorage.getItem(CAL_KEY)); } catch (e) { cal = null; }
   if (!cal || !Array.isArray(cal.g) || cal.g.length !== 3 || !cal.g.every(x => x > 0.3 && x < 3)) cal = null;
   const clamp255 = v => Math.max(0, Math.min(255, Math.round(v)));
@@ -78,12 +78,14 @@
     else if (a === 'remove') { cal = null; try { localStorage.removeItem(CAL_KEY); } catch (e) { /* ignore */ } calPanel(null); toast(t('cal_removed')); }
     else if (a === 'go') {
       if (!vid.videoWidth) return;
+      if (!lockDone) { toast(t('cal_wait')); return; }
       const res = makeGains(rawVideo());
       if (res.err) { toast(t(res.err)); return; }
       cal = { g: res.g, t: Date.now() };
       try { localStorage.setItem(CAL_KEY, JSON.stringify(cal)); } catch (e) { /* ignore */ }
       endCal(); toast(t('cal_saved'));
-    } else if (a === 'cancel') endCal();
+      if (calOnly) close();
+    } else if (a === 'cancel') { endCal(); if (calOnly) close(); }
   }
   function tick() {
     if (mode !== 'live' || !vid.videoWidth) return;
@@ -100,7 +102,7 @@
   }
 
   async function open() {
-    const mine = ++session;
+    const mine = ++session; lockDone = false;
     cam.hidden = false; document.body.classList.add('noscroll');
     setMode('live'); showErr(null); $('#rname').textContent = '—'; $('#rinfo').textContent = '';
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showErr('cam_unavailable'); return; }
@@ -111,11 +113,13 @@
       stream = s; vid.srcObject = s;
       await vid.play().catch(() => {});
       timer = setInterval(tick, 200);
+      if (calOnly) calAction('start'); // aperta dal menu: parte subito dal passo di taratura
       setTimeout(() => {
         if (mine !== session || !stream) return;
         lockWhiteBalance(stream.getVideoTracks()[0]);
         // Prima apertura: propone la taratura (facoltativa), dopo il blocco del bilanciamento del bianco
-        if (!cal && !calSkipped()) setTimeout(() => { if (mine === session && stream && !calState) calPanel('intro'); }, 400);
+        setTimeout(() => { lockDone = true; }, 400);
+        if (!cal && !calSkipped() && !calOnly) setTimeout(() => { if (mine === session && stream && !calState) calPanel('intro'); }, 400);
       }, 1500);
     } catch (e) {
       if (mine === session) showErr(e && e.name === 'NotAllowedError' ? 'cam_denied' : 'cam_unavailable');
@@ -126,7 +130,7 @@
     if (stream) { stream.getTracks().forEach(x => x.stop()); stream = null; }
     vid.srcObject = null;
   }
-  function close() { session++; stopStream(); calPanel(null); endCal(); cam.hidden = true; document.body.classList.remove('noscroll'); }
+  function close() { calOnly = false; session++; stopStream(); calPanel(null); endCal(); cam.hidden = true; document.body.classList.remove('noscroll'); }
 
   /* ---- Fallback foto ---- */
   function loadImage(file) {
@@ -210,6 +214,8 @@
       if (calState) calPanel(calState);
       if ($('#cdlg').open) showCandidates();
     },
+    calibrate() { calOnly = true; return open(); },
+    calStatus: () => !!cal,
     _test: { handle, rankColors, makeGains, applyCal, calPanel, calAction, getCal: () => cal },
   };
 })();
