@@ -71,13 +71,14 @@
     return `<div class="ocard" data-woutfit="${o.id}"><div class="ostrip">${th || '<i></i>'}</div><div class="gtx"><b>${esc(o.name || t('outfit_default'))}</b><span>${t('n_items', gs.length)} · ${seasonLabel(o.season)}</span></div></div>`;
   }
   function html() {
-    const q = S.q, head = `<div class="wtop">${subSel()}</div>`;
-    const note = `<p class="note">${t(W.persistent ? 'w_storage_note' : 'w_storage_err')}</p>`;
+    const q = S.q, head = `<h2 class="wtitle">${t('w_title')}</h2>${subSel()}`;
+    const note = `<p class="note wnote">${t(W.persistent ? 'w_storage_note' : 'w_storage_err')}</p>`;
+    const seasonRow = `<div class="frow"><span class="flabel">${t('w_season')}</span>${seg()}</div>`;
     if (S.wsub === 'outfits') {
       const list = W.outfits.filter(o => visible(o) && (!q || (o.name || '').toLowerCase().includes(q))).sort((a, b) => b.created - a.created);
       $('#count').textContent = t('n_outfits', list.length);
-      return head + `<div class="wtools"><button class="btn" data-w="onew">+ ${t('w_new_outfit')}</button></div>
-        <div class="wfilters">${seg()}</div>${note}
+      return head + `<button class="btn wadd" data-w="onew">+ ${t('w_new_outfit')}</button>
+        <div class="wfilters">${seasonRow}</div>
         ${list.length ? `<div class="gridw">${list.map(outfitCard).join('')}</div>` : `<p class="empty">${t(W.outfits.length ? 'w_no_match_filter' : 'w_outfits_empty')}</p>`}`;
     }
     const list = W.items.filter(g => visible(g) && (!S.wtype || g.type === S.wtype) &&
@@ -86,9 +87,10 @@
     $('#count').textContent = t('n_items', list.length);
     const chips = ['', ...TYPES].map(ty => `<button class="chip ${S.wtype === ty ? 'on' : ''}" data-wtype="${ty}">${ty ? typeLabel(ty) : t('all_types')}</button>`).join('');
     const cards = list.map(g => `<div class="gcard" data-wedit="${g.id}">${thumb(g)}<div class="gtx"><b>${esc(g.name || typeLabel(g.type))}</b><span>${typeLabel(g.type)} · ${seasonLabel(g.season)}</span><span>${C[g.color][0]}</span></div></div>`).join('');
-    return head + `<div class="wtools"><button class="btn" data-w="add">+ ${t('w_add')}</button><button class="btn ghost" data-w="export">${t('w_export')}</button><button class="btn ghost" data-w="import">${t('w_import')}</button></div>
-      <div class="wfilters">${seg()}<div class="chips">${chips}</div></div>${note}
-      ${list.length ? `<div class="gridw">${cards}</div>` : `<p class="empty">${t(W.items.length ? 'w_no_match_filter' : 'w_empty')}</p>`}`;
+    return head + `<button class="btn wadd" data-w="add">+ ${t('w_add')}</button>
+      <div class="wfilters">${seasonRow}<div class="frow"><span class="flabel">${t('w_type')}</span><div class="chips">${chips}</div></div></div>
+      ${list.length ? `<div class="gridw">${cards}</div>` : `<p class="empty">${t(W.items.length ? 'w_no_match_filter' : 'w_empty')}</p>`}
+      <div class="wfoot"><b>${t('w_backup')}</b><div><button class="btn ghost" data-w="export">${t('w_export')}</button><button class="btn ghost" data-w="import">${t('w_import')}</button></div>${note}</div>`;
   }
 
   /* ---------- Consigli nella finestra della combinazione ---------- */

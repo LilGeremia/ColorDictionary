@@ -20,7 +20,8 @@ function render() {
   const out = $('#out'); let h = '';
   // Info sul libro solo sulla home delle combinazioni, non in Armadio e Indice colori
   document.body.classList.toggle('aux-view', S.tab === 'wardrobe' || S.tab === 'colors');
-  document.body.classList.toggle('wardrobe-view', S.tab === 'wardrobe'); // niente tab né fotocamera: sono delle combinazioni
+  document.body.classList.toggle('wardrobe-view', S.tab === 'wardrobe');
+  $('#q').placeholder = t(S.tab === 'wardrobe' ? 'search_w' : 'search_ph'); // niente tab né fotocamera: sono delle combinazioni
   if (S.tab === 'wardrobe') {
     out.innerHTML = window.Wardrobe ? window.Wardrobe.html() : '';
     $('#filter').classList.remove('show');

@@ -182,3 +182,15 @@ body.wardrobe-view #tabs,body.wardrobe-view #scanBtn{display:none}
 .chk{display:none;position:absolute;right:8px;bottom:26px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:13px;line-height:22px;text-align:center}
 .pk.sel .chk{display:block}
 .menu button[data-menu] small{margin-left:auto;color:var(--mute);font-size:12px}
+
+/* Armadio: gerarchia più chiara */
+.wtitle{font-family:'Shippori Mincho',serif;font-size:26px;margin:4px 0 12px}
+.wsub{display:flex;width:100%;margin-bottom:14px}.wsub button{flex:1}
+.wadd{width:100%;padding:12px;font-size:15px;margin-bottom:16px}
+.wfilters{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:6px}
+.frow{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center}
+.frow .seg{justify-self:start}
+.flabel{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.wfoot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.wfoot b{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.wfoot div{display:flex;gap:8px}.wnote{margin:0}
